@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahabat Anak Yatim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-column lesson card, six steps with a progress rail; large tap targets for children */
+:root{
+  --bg:#eef4f4; --card:#ffffff; --ink:#173236; --muted:#5a7378; --line:#d3e0e1;
+  --accent:#0f766e; --accent-ink:#ffffff; --warm:#f2a93b; --good:#157347; --good-bg:#e1f3e8; --bad:#b4372c; --bad-bg:#fbe6e3;
+  --font-body:'Nunito',system-ui,sans-serif; --font-ar:'Amiri','Traditional Arabic',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1e20; --card:#17292c; --ink:#e6f1f1; --muted:#9bb5b8; --line:#2b4448;
+  --accent:#3fb8ab; --accent-ink:#0b1c1e; --warm:#f2b252; --good:#6fd39a; --good-bg:#183a29; --bad:#f08a80; --bad-bg:#3d1f1c; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1e20; --card:#17292c; --ink:#e6f1f1; --muted:#9bb5b8; --line:#2b4448;
+  --accent:#3fb8ab; --accent-ink:#0b1c1e; --warm:#f2b252; --good:#6fd39a; --good-bg:#183a29; --bad:#f08a80; --bad-bg:#3d1f1c; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.5;padding:16px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header h1{font-size:1.5rem;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.rail{display:flex;gap:6px}
+.rail button{flex:1;min-width:0;border:0;border-radius:10px;padding:8px 2px;background:var(--line);color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.rail button[aria-current="step"]{background:var(--accent);color:var(--accent-ink)}
+.rail button.done{background:var(--good-bg);color:var(--good)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:1.3rem;font-weight:800;text-wrap:balance}
+.tag{align-self:flex-start;background:var(--warm);color:#2b1d00;border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:800}
+.story{background:var(--bg);border-radius:14px;padding:14px 16px}
+.ar{font-family:var(--font-ar);font-size:2.1rem;line-height:2;direction:rtl;text-align:center;background:var(--bg);border-radius:14px;padding:10px}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl}
+.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--accent);color:var(--accent-ink);min-height:48px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.fb{border-radius:12px;padding:10px 14px;font-weight:600}
+.fb.ok{background:var(--good-bg);color:var(--good)}
+.fb.no{background:var(--bad-bg);color:var(--bad)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font:inherit;cursor:pointer;min-height:48px;text-align:center}
+.chip.ar-chip{font-family:var(--font-ar);font-size:1.5rem;line-height:1.5;direction:rtl}
+.chip.sel{border-color:var(--accent);background:var(--bg)}
+.chip.matched{border-color:var(--good);background:var(--good-bg);cursor:default}
+.chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700}
+.chk input{width:26px;height:26px;accent-color:var(--accent)}
+input[type=text],textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
+label{font-weight:700;font-size:.95rem}
+.score{font-size:2.4rem;font-weight:800;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+@media (max-width:420px){body{font-size:17px;padding:12px}.card{padding:16px}.ar{font-size:1.8rem}}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sahabat Anak Yatim</h1>
+    <p>Belajar hadis tentang menyayangi anak yatim · PAI</p>
+  </header>
+  <nav class="rail" id="rail" aria-label="Langkah belajar"></nav>
+  <main class="card" id="stage" aria-live="polite"></main>
+  <p class="note">Prototipe media pembelajaran PAI. Dikerjakan perorangan atau berpasangan; guru mencatat hasil lewat tombol "Salin hasil".</p>
+</div>
+
+<script>
+var STEPS=['Cerita','Baca','Cocokkan','Kasus','Kuis','Refleksi'];
+var state={step:0,done:[],name:'',readSelf:false,readPartner:false,listens:0,matchWrong:0,cases:[],quiz:[],commit:'',feel:''};
+
+var VOCAB=[
+  {ar:'أَنَا',id:'aku'},
+  {ar:'كَافِلُ',id:'pengasuh / penanggung'},
+  {ar:'الْيَتِيمِ',id:'anak yatim'},
+  {ar:'فِي الْجَنَّةِ',id:'di surga'},
+  {ar:'هَكَذَا',id:'seperti ini'}
+];
+var CASES=[
+ {t:'Dina anak yatim. Hari ini pensilnya patah dan ia tidak punya pensil cadangan. Kamu punya dua pensil.',
+  o:['Meminjamkan satu pensil dengan senang hati.','Pura-pura tidak melihat.','Bilang, "Makanya jaga pensilmu!"'],c:0,
+  why:'Membantu dengan tulus dan tanpa menyakiti hati adalah wujud menyayangi anak yatim.'},
+ {t:'Di sekitar rumahmu ada Fajar, anak yatim yang sering duduk sendirian sore hari.',
+  o:['Membiarkan saja, bukan urusanku.','Mengajak Fajar bermain bersama.','Mengajak bermain, tetapi hanya kalau ia membawa mainan.'],c:1,
+  why:'Menemani dan mengajak bermain membuat anak yatim merasa disayangi dan diterima.'},
+ {t:'Temanmu mengejek Rani, "Kamu tidak punya ayah!" Rani menunduk dan menangis.',
+  o:['Ikut tertawa supaya tidak dimusuhi.','Diam saja dan menjauh.','Menegur dengan baik, lalu menemani Rani.'],c:2,
+  why:'Menjaga perasaan anak yatim berarti menghentikan ejekan dengan baik dan berada di sisinya.'}
+];
+var QUIZ=[
+ {q:'Arti kata "كَافِلُ الْيَتِيمِ" adalah ....',o:['Pengasuh anak yatim','Penjual makanan','Guru mengaji'],c:0},
+ {q:'Menurut hadis, orang yang memelihara anak yatim akan dekat dengan Nabi ﷺ di ....',o:['Sekolah','Surga','Masjid'],c:1},
+ {q:'Pesan utama hadis ini adalah ....',o:['Anak yatim harus mengurus dirinya sendiri','Kita dianjurkan menyayangi dan memelihara anak yatim','Anak yatim tidak boleh bermain'],c:1},
+ {q:'Sikap yang tepat ketika melihat teman yatim bersedih adalah ....',o:['Menghiburnya dan menemaninya','Mengejeknya','Menjauhinya'],c:0},
+ {q:'Contoh perilaku menyayangi anak yatim adalah ....',o:['Berbagi bekal dengan ramah','Tidak mau bermain dengannya','Memanggilnya dengan nama ejekan'],c:0}
+];
+state.cases=CASES.map(function(){return null});
+state.quiz=QUIZ.map(function(){return null});
+
+var stage=document.getElementById('stage'),rail=document.getElementById('rail');
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function drawRail(){
+  rail.innerHTML='';
+  STEPS.forEach(function(s,i){
+    var b=document.createElement('button');b.textContent=(i+1)+'. '+s;
+    if(i===state.step)b.setAttribute('aria-current','step');
+    else if(state.done.indexOf(i)>-1)b.className='done';
+    b.onclick=function(){go(i)};rail.appendChild(b);
+  });
+}
+function go(i){if(state.done.indexOf(state.step)<0&&i>state.step)state.done.push(state.step);state.step=i;render()}
+function nav(canNext,nextLabel){
+  return '<div class="row">'+(state.step>0?'<button class="btn alt" id="prev">Kembali</button>':'')+
+  (state.step<5?'<button class="btn" id="next" '+(canNext?'':'disabled')+'>'+(nextLabel||'Lanjut')+'</button>':'')+'</div>';
+}
+function bindNav(){
+  var p=document.getElementById('prev'),n=document.getElementById('next');
+  if(p)p.onclick=function(){go(state.step-1)};
+  if(n)n.onclick=function(){go(state.step+1)};
+}
+
+function render(){drawRail();[s0,s1,s2,s3,s4,s5][state.step]();bindNav();window.scrollTo(0,0)}
+
+/* 1. Cerita pemantik */
+function s0(){
+  stage.innerHTML='<span class="tag">Langkah 1 · Mari mengamati</span><h2>Cerita Pendek</h2>'+
+  '<div class="story">Pagi itu Raka melihat Bima duduk sendirian di bawah pohon. Bima anak yatim. Teman-temannya bermain bola, tetapi tidak ada yang mengajak Bima.</div>'+
+  '<label for="n">Tulis namamu dulu</label><input type="text" id="n" placeholder="Namamu" value="'+esc(state.name)+'">'+
+  '<label for="a">Menurutmu, apa yang sebaiknya dilakukan Raka?</label>'+
+  '<textarea id="a" rows="2" placeholder="Tulis jawabanmu di sini"></textarea>'+
+  '<p class="note">Jawabanmu akan kita bandingkan dengan pesan hadis di akhir pelajaran.</p>'+nav(true);
+  document.getElementById('n').oninput=function(e){state.name=e.target.value};
+}
+
+/* 2. Baca hadis */
+function s1(){
+  var words=VOCAB.map(function(v){return '<span class="chip ar-chip" style="cursor:default">'+v.ar+'</span>'}).join('');
+  stage.innerHTML='<span class="tag">Langkah 2 · Mari membaca</span><h2>Membaca Hadis</h2>'+
+  '<div class="ar" lang="ar">أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا</div>'+
+  '<p style="margin:0">Artinya: "Aku dan pengasuh anak yatim berada di surga seperti ini" (Nabi ﷺ mengisyaratkan dua jari yang berdekatan). HR. Bukhari.</p>'+
+  '<div class="row"><button class="btn" id="play">Dengarkan bacaan</button><span class="note" id="pnote">Diputar '+state.listens+' kali</span></div>'+
+  '<p class="note" style="margin:0">Dengarkan, lalu tirukan pelan-pelan. Ulangi sebanyak yang kamu perlukan.</p>'+
+  '<label class="chk"><input type="checkbox" id="c1" '+(state.readSelf?'checked':'')+'> Aku sudah membaca sendiri</label>'+
+  '<label class="chk"><input type="checkbox" id="c2" '+(state.readPartner?'checked':'')+'> Temanku sudah mendengar bacaanku dan membantu mengoreksi</label>'+nav(state.readSelf&&state.readPartner);
+  document.getElementById('play').onclick=function(){
+    var note=document.getElementById('pnote');
+    try{
+      if(!('speechSynthesis' in window))throw 0;
+      var u=new SpeechSynthesisUtterance('أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا');u.lang='ar-SA';u.rate=.65;
+      speechSynthesis.cancel();speechSynthesis.speak(u);state.listens++;note.textContent='Diputar '+state.listens+' kali';
+    }catch(e){note.textContent='Suara belum tersedia di perangkat ini. Minta guru membacakan.'}
+  };
+  document.getElementById('c1').onchange=function(e){state.readSelf=e.target.checked;render()};
+  document.getElementById('c2').onchange=function(e){state.readPartner=e.target.checked;render()};
+}
+
+/* 3. Cocokkan kosakata */
+var mSel=null,mDone={};
+function s2(){
+  var ids=VOCAB.map(function(_,i){return i});
+  var order=[2,0,4,1,3];
+  var left=VOCAB.map(function(v,i){return '<button class="chip ar-chip'+(mDone[i]?' matched':'')+(mSel===i?' sel':'')+'" data-l="'+i+'">'+v.ar+'</button>'}).join('');
+  var right=order.map(function(i){return '<button class="chip'+(mDone[i]?' matched':'')+'" data-r="'+i+'">'+esc(VOCAB[i].id)+'</button>'}).join('');
+  var n=Object.keys(mDone).length;
+  stage.innerHTML='<span class="tag">Langkah 3 · Mari mencocokkan</span><h2>Cocokkan Kata dan Artinya</h2>'+
+  '<p style="margin:0">Sentuh kata Arab, lalu sentuh artinya.</p><div class="match"><div class="col">'+left+'</div><div class="col">'+right+'</div></div>'+
+  '<div class="fb '+(n===5?'ok':'')+'" id="mfb">'+(n===5?'Hebat! Semua kata sudah cocok.':n+' dari 5 kata sudah cocok')+'</div>'+nav(n===5);
+  stage.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){var i=+b.dataset.l;if(mDone[i])return;mSel=i;s2();bindNav()}});
+  stage.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.r;if(mDone[i]||mSel===null)return;
+    if(i===mSel){mDone[i]=true;mSel=null;s2();bindNav()}
+    else{state.matchWrong++;b.classList.add('wrong');document.getElementById('mfb').textContent='Belum tepat, coba lagi.';document.getElementById('mfb').className='fb no';setTimeout(function(){s2();bindNav()},700)}
+  }});
+}
+
+/* 4. Kasus */
+function s3(){
+  var html='<span class="tag">Langkah 4 · Mari memutuskan</span><h2>Apa yang Kamu Lakukan?</h2>';
+  CASES.forEach(function(c,k){
+    var ans=state.cases[k];
+    html+='<div class="story"><strong>Kasus '+(k+1)+'.</strong> '+esc(c.t)+'</div>';
+    c.o.forEach(function(o,j){
+      var cls='opt';if(ans!==null){if(j===c.c)cls+=' ok';else if(j===ans)cls+=' no'}
+      html+='<button class="'+cls+'" data-k="'+k+'" data-j="'+j+'" '+(ans!==null?'disabled':'')+'>'+esc(o)+'</button>';
+    });
+    if(ans!==null)html+='<div class="fb '+(ans===c.c?'ok':'no')+'">'+(ans===c.c?'Tepat. ':'Belum tepat. ')+esc(c.why)+'</div>';
+  });
+  var all=state.cases.every(function(a){return a!==null});
+  stage.innerHTML=html+nav(all);
+  stage.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){state.cases[+b.dataset.k]=+b.dataset.j;var y=window.scrollY;s3();bindNav();window.scrollTo(0,y)}});
+}
+
+/* 5. Kuis individu */
+function s4(){
+  var html='<span class="tag">Langkah 5 · Kuis perorangan</span><h2>Kuis Singkat</h2><p class="note" style="margin:0">Kerjakan sendiri.</p>';
+  QUIZ.forEach(function(q,k){
+    var a=state.quiz[k];
+    html+='<div class="story"><strong>'+(k+1)+'.</strong> '+esc(q.q)+'</div>';
+    q.o.forEach(function(o,j){
+      var cls='opt';if(a!==null){if(j===q.c)cls+=' ok';else if(j===a)cls+=' no'}
+      html+='<button class="'+cls+'" data-k="'+k+'" data-j="'+j+'" '+(a!==null?'disabled':'')+'>'+esc(o)+'</button>';
+    });
+  });
+  var all=state.quiz.every(function(a){return a!==null});
+  var sc=state.quiz.filter(function(a,k){return a===QUIZ[k].c}).length;
+  if(all)html+='<div class="fb ok">Skor kuis: <span class="score">'+sc+'</span> / 5</div>';
+  stage.innerHTML=html+nav(all);
+  stage.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){state.quiz[+b.dataset.k]=+b.dataset.j;var y=window.scrollY;s4();bindNav();window.scrollTo(0,y)}});
+}
+
+/* 6. Refleksi dan hasil */
+function s5(){
+  var sc=state.quiz.filter(function(a,k){return a===QUIZ[k].c}).length;
+  var cs=state.cases.filter(function(a,k){return a===CASES[k].c}).length;
+  stage.innerHTML='<span class="tag">Langkah 6 · Mari merenung</span><h2>Refleksi</h2>'+
+  '<label for="r1">Apa yang kamu pelajari dari hadis ini?</label><textarea id="r1" rows="2"></textarea>'+
+  '<label for="r2">Siapa yang bisa kamu sayangi lebih baik mulai hari ini, dan bagaimana caranya?</label><textarea id="r2" rows="2"></textarea>'+
+  '<label for="r3">Satu hal yang akan kamu lakukan minggu ini</label><input type="text" id="r3">'+
+  '<div class="story"><strong>Hasilmu:</strong> kuis '+sc+'/5 · kasus tepat '+cs+'/3 · cocokkan kata salah '+state.matchWrong+' kali · bacaan diputar '+state.listens+' kali</div>'+
+  '<div class="row"><button class="btn" id="copy">Salin hasil untuk guru</button><button class="btn alt" id="again">Mulai lagi</button></div><div class="note" id="cn"></div>'+nav(true);
+  document.getElementById('copy').onclick=function(){
+    var t='Nama: '+(state.name||'-')+'\nKuis: '+sc+'/5\nKasus tepat: '+cs+'/3\nSalah cocokkan kata: '+state.matchWrong+'\nBacaan diputar: '+state.listens+
+      '\nMembaca sendiri: '+(state.readSelf?'ya':'belum')+'\nDikoreksi teman: '+(state.readPartner?'ya':'belum')+
+      '\nRefleksi: '+document.getElementById('r1').value+'\nOrang yang disayangi: '+document.getElementById('r2').value+'\nKomitmen: '+document.getElementById('r3').value;
+    var cn=document.getElementById('cn');
+    try{navigator.clipboard.writeText(t).then(function(){cn.textContent='Hasil tersalin. Tempel ke catatan guru.'},function(){cn.textContent='Tidak bisa menyalin. Foto layar ini untuk guru.'})}
+    catch(e){cn.textContent='Tidak bisa menyalin. Foto layar ini untuk guru.'}
+  };
+  document.getElementById('again').onclick=function(){
+    state={step:0,done:[],name:'',readSelf:false,readPartner:false,listens:0,matchWrong:0,cases:CASES.map(function(){return null}),quiz:QUIZ.map(function(){return null})};
+    mSel=null;mDone={};render();
+  };
+}
+render();
+</script>
+</body>
+</html>
